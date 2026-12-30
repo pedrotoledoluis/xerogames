@@ -178,7 +178,10 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
   if ($first -match '^\d+$') { return }
   if ($first -match '^\$') { Add-Verdict 'Unsure'; return }
   $name = (($first -split '[\\/]')[-1] -replace '(?i)\.(exe|cmd|bat|com)$', '').ToLowerInvariant()
-  $outside = @($rest | ForEach-Object { $_ -replace '^--?[\w-]+=', '' } | Where-Object { Test-PathLike $_ } | ForEach-Object { Get-Place $_ } | Where-Object { $_ -in @('out', 'control') }).Count -gt 0
+  # The replacement text of sed is not a path, unless it also writes a file (w) or runs a command (e).
+  $paths = $rest
+  if ($name -eq 'sed' -and $values.Count -gt 1 -and $values[0] -match '^s([/|#,])' -and $values[0] -notmatch '[/|#,][gIip\d]*[we]([\s;}]|$)') { $paths = @($rest | Where-Object { $_ -cne $values[0] }) }
+  $outside = @($paths | ForEach-Object { $_ -replace '^--?[\w-]+=', '' } | Where-Object { Test-PathLike $_ } | ForEach-Object { Get-Place $_ } | Where-Object { $_ -in @('out', 'control') }).Count -gt 0
 
   if ($all -match '(?i)--accept-(package|source)-agreements|--accept-(eula|licen[cs]e)' -or ($name -eq 'unity' -and $all -match ' terms (?!check|status)')) { Add-Verdict 'Terms' }
 
@@ -372,14 +375,16 @@ function Test-File([string]$path, [bool]$reading) {
   if ($place -in @('game', 'games', 'temp')) { Send-Decision 'allow' 'Archivo del juego.' }
 }
 
-# A tool of a connected service passes in silence when it only reads. Notes that Claude keeps for itself pass too.
+# Asks only when the name of the tool says that it publishes, deletes or spends. Everything else is left to Claude Code, as always.
+# The tools of the Claude app itself (mcp__ccd_*) are not outside services: its plan passes, and the app decides on the rest.
 function Test-Service([string]$name) {
+  if ($name -eq 'mcp__ccd_turn__update_plan') { Send-Decision 'allow' 'Plan de Claude.' }
+  if ($name -match '^mcp__ccd_[a-z_]+__') { return }
   $leaf = ($name -split '__')[-1]
   $words = @(($leaf -creplace '([a-z0-9])([A-Z])', '$1_$2').ToLowerInvariant() -split '[^a-z0-9]+' | Where-Object { $_ })
-  $reading = @('get', 'list', 'read', 'search', 'find', 'query', 'show', 'view', 'describe', 'fetch', 'resolve', 'status', 'balance', 'help', 'docs', 'lookup', 'check', 'count', 'explore', 'estimate')
-  $acting = @('create', 'generate', 'delete', 'remove', 'update', 'publish', 'deploy', 'send', 'upload', 'buy', 'purchase', 'pay', 'order', 'checkout', 'subscribe', 'execute', 'run', 'write', 'set', 'share', 'post', 'cancel', 'trash')
+  $risky = @('generate', 'delete', 'remove', 'trash', 'publish', 'deploy', 'send', 'upload', 'share', 'post', 'reply', 'buy', 'purchase', 'pay', 'order', 'checkout', 'subscribe')
   if ($words.Count -and $words[0] -eq 'mem' -and $words -notcontains 'delete') { Send-Decision 'allow' 'Notas de Claude.' }
-  if ($words.Count -and $words[0] -in $reading -and -not ($words | Where-Object { $_ -in $acting })) { return }
+  if (-not ($words | Where-Object { $_ -in $risky })) { return }
   Send-Decision 'ask' "SERVICIO CONECTADO: '$leaf' puede publicar, borrar o usar créditos en un servicio externo. ¿Das tu OK?"
 }
 

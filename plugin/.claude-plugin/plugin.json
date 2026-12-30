@@ -1,6 +1,6 @@
 {
   "name": "xerogames",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Crea un juego conversando con Claude, con Unity y Blender, por niveles que se pueden jugar",
   "author": { "name": "xerogames" },
   "engines": { "claude-code": ">=2.1.323" }
