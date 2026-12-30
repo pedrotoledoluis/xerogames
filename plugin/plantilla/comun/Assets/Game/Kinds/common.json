@@ -1,0 +1,6 @@
+{
+  "kinds": [
+    { "kind": "prop", "solid": true },
+    { "kind": "exit", "solid": true, "max": 1, "reach": 1.2 }
+  ]
+}

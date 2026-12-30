@@ -1,0 +1,12 @@
+{
+    "name": "Game.Autopilot",
+    "rootNamespace": "Game.Autopilot",
+    "references": [
+        "Game.Core",
+        "Game"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GAME_AUTOPILOT"
+    ]
+}

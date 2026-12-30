@@ -1,0 +1,8 @@
+{
+    "name": "Game",
+    "rootNamespace": "Game",
+    "references": [
+        "Game.Core",
+        "Unity.InputSystem"
+    ]
+}

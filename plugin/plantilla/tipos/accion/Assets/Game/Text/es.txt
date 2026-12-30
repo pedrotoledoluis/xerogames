@@ -1,0 +1,4 @@
+hud.items = Objetos
+hud.health = Vida
+hint.items = Junta todos los objetos y evita el peligro.
+hint.exit = ¡La salida está abierta!

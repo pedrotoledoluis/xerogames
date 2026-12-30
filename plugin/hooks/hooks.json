@@ -1,0 +1,45 @@
+{
+  "description": "Approves the normal work of the course, asks before spending, publishing or deleting outside it, keeps approved work as it was, and shows the stage of the game above the prompt",
+  "modules": ["./stage-strip/register.ts"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|Read|Skill|PowerShell|Monitor|Edit|Write|NotebookEdit|Artifact|RemoteTrigger|SavePlugin|SendToProject|mcp__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-NonInteractive",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard.ps1"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": [
+              "-NoProfile",
+              "-NonInteractive",
+              "-ExecutionPolicy",
+              "Bypass",
+              "-File",
+              "${CLAUDE_PLUGIN_ROOT}/hooks/approved.ps1"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+hud.items = Items
+hud.health = Health
+hint.items = Collect every item and avoid the danger.
+hint.exit = The exit is open!

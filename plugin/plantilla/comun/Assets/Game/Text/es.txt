@@ -1,0 +1,14 @@
+; Textos en español. El nombre del archivo es el código del idioma. \n empieza otra línea.
+game.title = __GAME_NAME__
+title.help = Moverse: WASD, flechas o palanca izquierda\n\nEnter: jugar\nTab: lista de zonas\nL: cambiar idioma\nEsc: salir
+hint.walk = Camina hasta la salida.
+leave.title = ¿Quieres salir del juego?
+leave.help = Enter: salir\nEsc: volver
+zones.title = Zonas
+zones.help = Pulsa el número de la zona. Esc: volver
+zone.Room01 = Primera sala
+pause.title = Pausa
+pause.help = Enter: seguir\nTab: lista de zonas
+end.won = ¡Lo lograste!
+end.lost = Esta vez no
+end.help = Enter: jugar otra vez\nTab: lista de zonas

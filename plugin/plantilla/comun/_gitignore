@@ -1,0 +1,14 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Oo]bj/
+/[Bb]uilds/
+/[Uu]serSettings/
+*.csproj
+*.sln
+*.slnx
+*.blend1
+__pycache__/
+# Reference videos and their frames are too large for the history.
+/Docs/idea/videos/*
+!/Docs/idea/videos/README.md

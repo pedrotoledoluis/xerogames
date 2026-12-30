@@ -1,0 +1,12 @@
+{
+  "name": "xerogames",
+  "owner": { "name": "XeroGames" },
+  "description": "Crea juegos conversando con Claude, con Unity y Blender",
+  "plugins": [
+    {
+      "name": "xerogames",
+      "source": "./plugin",
+      "description": "Crea un juego conversando con Claude, con Unity y Blender, por niveles que se pueden jugar"
+    }
+  ]
+}

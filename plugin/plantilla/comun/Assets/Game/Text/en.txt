@@ -1,0 +1,14 @@
+; English texts. The file name is the language code. \n starts a new line.
+game.title = __GAME_NAME__
+title.help = Move: WASD, arrows or left stick\n\nEnter: play\nTab: list of zones\nL: change language\nEsc: quit
+hint.walk = Walk to the exit.
+leave.title = Do you want to quit?
+leave.help = Enter: quit\nEsc: back
+zones.title = Zones
+zones.help = Press the number of the zone. Esc: back
+zone.Room01 = First room
+pause.title = Pause
+pause.help = Enter: continue\nTab: list of zones
+end.won = You made it!
+end.lost = Not this time
+end.help = Enter: play again\nTab: list of zones
