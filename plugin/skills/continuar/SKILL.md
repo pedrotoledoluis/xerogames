@@ -6,7 +6,7 @@ description: Entrada del flujo para crear juegos. Lee en qué nivel y etapa est�
 # Continuar
 
 1. Lee `${CLAUDE_PLUGIN_ROOT}/reglas-comunes.md`.
-2. Busca `trabajo/*/Docs/estado.md` desde la carpeta abierta hacia arriba.
+2. Busca el juego con una sola orden, sin bucles ni variables: `ls -d trabajo/*/Docs/estado.md Docs/estado.md`. Si no aparece nada, mira una vez en las carpetas de arriba.
    - Ninguno: usa la skill `preparar`.
    - Uno: sigue con ese.
    - Varios: pregunta con cuál, por su nombre, y actualiza su `Docs/estado.md`.
