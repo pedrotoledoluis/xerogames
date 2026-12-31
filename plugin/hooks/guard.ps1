@@ -7,29 +7,46 @@
   allow    work in a game of trabajo/ with the tools of the flow: files, scripts, Unity, Blender, Python and local Git
   ask      deleting outside a game, publishing, sending, paying, installing, hidden commands, changing the flow itself
   deny     accepting terms for the person, and editing generated scenes
-  silent   anything else: Claude Code decides as if this hook did not exist
+  silent   anything else: the app decides as if this hook did not exist
   In modes that may skip prompts (bypassPermissions, dontAsk) "ask" becomes "deny". An internal error exits 2, which
   blocks the call.
 
   It only acts for the course: a session that starts or works in the course folder or in a game, a file of one of them,
   or a command that names this plugin. Approved work is not looked at here: see approved.ps1.
 
+  -App codex speaks the language of the Codex hooks with the same rules. Codex cannot ask from PreToolUse and lets the
+  action go on when a hook tries, so there "ask" is a block with a reason, and the person does it. Its PermissionRequest
+  event is where the normal work is approved. A patch is judged by its worst file.
+
   It is a safety belt, not a sandbox. plugin/hooks/README.md lists what it cannot see.
   Runs on Windows PowerShell 5.1. Keep this file as UTF-8 with BOM: 5.1 misreads accents without it.
 #>
+param([ValidateSet('claude', 'codex')][string]$App = 'claude')
 $ErrorActionPreference = 'Stop'
 
-function Send-Decision([string]$decision, [string]$reason) {
-  if ($decision -eq 'ask' -and $script:mode -in @('bypassPermissions', 'dontAsk')) {
-    $decision = 'deny'
-    $reason += ' Esta sesión no muestra preguntas de permiso, así que la acción queda bloqueada.'
-  }
-  $json = @{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; permissionDecision = $decision; permissionDecisionReason = $reason } } | ConvertTo-Json -Compress -Depth 4
-  $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes($json)
+function Send-Answer($answer) {
+  $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes(($answer | ConvertTo-Json -Compress -Depth 5))
   $out = [Console]::OpenStandardOutput()
   $out.Write($bytes, 0, $bytes.Length)
   $out.Flush()
   exit 0
+}
+
+function Send-Decision([string]$decision, [string]$reason) {
+  if ($App -eq 'codex') {
+    if ($decision -eq 'ask') { $reason = $reason.Replace(' ¿Das tu OK?', '') + ' Aquí no se puede preguntar con un botón: díselo a la persona en una línea, para que lo haga ella si quiere. No busques otro camino.' }
+    if ($script:event -eq 'PermissionRequest') {
+      $answer = if ($decision -eq 'allow') { @{ behavior = 'allow' } } else { @{ behavior = 'deny'; message = $reason } }
+      Send-Answer @{ hookSpecificOutput = @{ hookEventName = 'PermissionRequest'; decision = $answer } }
+    }
+    if ($decision -eq 'allow') { exit 0 }   # its sandbox still applies
+    $decision = 'deny'
+  }
+  if ($decision -eq 'ask' -and $script:mode -in @('bypassPermissions', 'dontAsk')) {
+    $decision = 'deny'
+    $reason += ' Esta sesión no muestra preguntas de permiso, así que la acción queda bloqueada.'
+  }
+  Send-Answer @{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; permissionDecision = $decision; permissionDecisionReason = $reason } }
 }
 
 $why = @{
@@ -38,7 +55,7 @@ $why = @{
   Publish = 'PUBLICAR O ENVIAR: esta acción manda datos fuera de tu PC. ¿Das tu OK?'
   Install = 'INSTALAR O USAR TU CUENTA: esta acción instala un programa o usa tu cuenta. ¿Das tu OK?'
   Hidden  = 'ORDEN OCULTA: esta acción ejecuta un texto que no se puede revisar antes. ¿Das tu OK?'
-  Agent   = 'OTRA SESIÓN DE CLAUDE: abriría otro agente. ¿Das tu OK?'
+  Agent   = 'OTRO AGENTE: abriría otra sesión del asistente. ¿Das tu OK?'
   Control = 'CONTROLES: esta acción cambia los permisos o el propio curso. ¿Das tu OK?'
 }
 
@@ -67,7 +84,7 @@ function Get-Place([string]$path) {
   $root = $script:course.Root
   if ($root -and "$full\".StartsWith("$root\", [StringComparison]::OrdinalIgnoreCase)) {
     $parts = @($full.Substring($root.Length).TrimStart('\') -split '\\')
-    if ($parts -contains '.git' -or $parts -contains '.claude' -or $parts[-1] -in @('.xerogames', 'EMPEZAR.cmd')) { return 'control' }
+    if ($parts -contains '.git' -or $parts -contains '.claude' -or $parts -contains '.codex' -or $parts -contains '.agents' -or $parts[-1] -in @('.xerogames', 'EMPEZAR.cmd')) { return 'control' }
     if ($script:course.Lone) { return $(if ($parts[0]) { 'game' } else { 'games' }) }
     return $(if ($parts[0] -eq 'trabajo' -and $parts.Count -gt 2) { 'game' } else { 'games' })
   }
@@ -98,7 +115,7 @@ gci gc sls ft fl select measure ni sc ac cpi mi copy-item move-item new-item set
 write-warning get-content get-childitem get-item get-itemproperty get-date get-location get-process get-filehash get-command get-random get-member get-variable set-location push-location
 pop-location set-variable new-variable new-object test-path resolve-path join-path split-path select-object select-string select-xml where-object foreach-object sort-object group-object
 measure-object measure-command compare-object format-table format-list format-hex convertfrom-json convertto-json convertfrom-csv convertto-csv import-csv export-csv start-sleep
-compress-archive expand-archive add-type
+compress-archive expand-archive add-type runuat unrealeditor unrealeditor-cmd
 '@) { $null = $plain.Add($name) }
 
 function Add-Verdict([string]$kind) { $script:verdicts[$kind] = $true }
@@ -249,7 +266,10 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
     }
     '^(iex|invoke-expression|eval)$' { Add-Verdict 'Hidden'; return }
     '^(base64|certutil)$' { if ($all -match '(?i) (-d|--decode|-decode) ') { Add-Verdict 'Hidden' }; return }
-    '^claude$' { if ($all -notmatch '^ (--version|-v|--help|-h|doctor|plugin (validate|list)|mcp list) ') { Add-Verdict 'Agent' }; return }
+    '^codex$' { if ($all -notmatch '^ (--version|-V|--help|-h|doctor|plugin (list|marketplace list)) ') { Add-Verdict 'Agent' }; return }
+    # Its login uses the account of the person, and each model spends credits.
+    '^tripo$' { if ($all -notmatch '^ (docs|doctor|--version|--help|-h) ') { Add-Verdict 'Install' }; return }
+    '^claude$' { if ($all -notmatch '^ (--version|-v|--help|-h|doctor|plugin (validate|list|marketplace list)|mcp list) ') { Add-Verdict 'Agent' }; return }
     '^(winget|choco|scoop)$' { if ($all -match ' (uninstall|remove) ') { Add-Verdict 'Delete' } elseif ($all -match ' (install|upgrade|import) ') { Add-Verdict 'Install' }; return }
     '^msiexec$' { Add-Verdict 'Install'; return }
     '^unity$' {
@@ -258,7 +278,19 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
       elseif ($all -match ' (cloud|vcs|collab\w*|bug) ') { Add-Verdict 'Publish' }
       return
     }
-    '^(npm|pnpm|yarn|pip[\d.]*|cargo|gem|docker|poetry|uv|dotnet)$' {
+    '^npm$' {
+      # The packages of a game live inside it. Anywhere else, or from another source, installing is a decision of the person.
+      $here = (Get-Place './package.json') -eq 'game'
+      $verb = if ($values.Count) { $values[0] } else { '' }
+      if ($all -match ' (publish|unpublish|login|adduser|token|owner|access|deprecate) ') { Add-Verdict 'Publish' }
+      elseif ($verb -in @('ci', 'install', 'i', 'add')) {
+        $strange = @($values | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^(@[\w.-]+/)?[\w.-]+(@[\w.^~-]+)?$' }).Count
+        if (-not $here -or $strange -or $outside -or $all -match ' (-g|--global|--location\S*|--prefix\S*|--registry\S*|-C) ') { Add-Verdict 'Install' }
+      }
+      elseif (-not $here -or $verb -notin @('test', 'run', 'ls', 'list', 'outdated')) { Add-Verdict 'Unsure' }
+      return
+    }
+    '^(pnpm|yarn|pip[\d.]*|cargo|gem|docker|poetry|uv|dotnet)$' {
       if ($all -match ' (publish|push|login) ') { Add-Verdict 'Publish' } elseif ($all -match ' (install|i|add) ') { Add-Verdict 'Install' } else { Add-Verdict 'Unsure' }
       return
     }
@@ -366,13 +398,31 @@ function Test-Command([string]$command, [string]$shell) {
 
 # ---------------------------------------------------------------- files and services
 
-function Test-File([string]$path, [bool]$reading) {
+# What to answer to a written file: the decision and its reason, or nothing.
+function Get-FileDecision([string]$path) {
   if (-not $path) { return }
   $place = Get-Place $path
-  if ($reading) { if ($place -notin @('out', 'unknown')) { Send-Decision 'allow' 'Lectura del curso.' }; return }
-  if ($path -match '(?i)\.unity$' -and $place -eq 'game') { Send-Decision 'deny' 'Las escenas .unity se generan: cambia el layout.json o el código de Assets/Game/Editor y vuelve a generar la escena.' }
-  if ($place -in @('plugin', 'control')) { Send-Decision 'ask' $why.Control }
-  if ($place -in @('game', 'games', 'temp')) { Send-Decision 'allow' 'Archivo del juego.' }
+  if ($path -match '(?i)\.unity$' -and $place -eq 'game') { return 'deny', 'Las escenas .unity se generan: cambia el layout.json o el código de Assets/Game/Editor y vuelve a generar la escena.' }
+  if ($place -in @('plugin', 'control')) { return 'ask', $why.Control }
+  if ($place -in @('game', 'games', 'temp')) { return 'allow', 'Archivo del juego.' }
+}
+
+function Test-File([string]$path) { $answer = @(Get-FileDecision $path); if ($answer.Count) { Send-Decision $answer[0] $answer[1] } }
+
+function Test-Reading([string]$path) { if ($path -and (Get-Place $path) -notin @('out', 'unknown')) { Send-Decision 'allow' 'Lectura del curso.' } }
+
+# The files that a patch of Codex touches.
+function Get-Patched($toolInput) {
+  $text = if ($toolInput.command) { [string]$toolInput.command } else { [string]$toolInput.input }
+  return @([regex]::Matches($text, '(?m)^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+?)\s*$') | ForEach-Object { $_.Groups[1].Value })
+}
+
+function Test-Patch($toolInput) {
+  $paths = @(Get-Patched $toolInput)
+  $answers = @($paths | ForEach-Object { $one = @(Get-FileDecision $_); [pscustomobject]@{ Decision = $one[0]; Reason = $one[1] } })
+  foreach ($m in [regex]::Matches([string]$toolInput.command, '(?m)^\*\*\* Delete File: (.+?)\s*$')) { if ((Get-Place $m.Groups[1].Value) -ne 'game') { Send-Decision 'ask' $why.Delete } }
+  foreach ($kind in 'deny', 'ask') { $worst = @($answers | Where-Object { $_.Decision -eq $kind }); if ($worst.Count) { Send-Decision $kind $worst[0].Reason } }
+  if ($paths.Count -and -not @($answers | Where-Object { $_.Decision -ne 'allow' }).Count) { Send-Decision 'allow' 'Archivos del juego.' }
 }
 
 # Asks only when the name of the tool says that it publishes, deletes or spends. Everything else is left to Claude Code, as always.
@@ -393,6 +443,7 @@ function Test-Service([string]$name) {
 function Find-Scope([string]$tool, $toolInput) {
   foreach ($start in @($script:cwd, $env:CLAUDE_PROJECT_DIR)) { if ($start) { $found = Find-Course $start; if ($found) { return $found } } }
   $path = if ($tool -eq 'NotebookEdit') { [string]$toolInput.notebook_path } elseif ($tool -in @('Edit', 'Write', 'Read')) { [string]$toolInput.file_path } else { '' }
+  if ($tool -eq 'apply_patch') { $path = @(Get-Patched $toolInput)[0] }
   if ($path -and "$($path.Replace('/', '\'))\".StartsWith("$plugin\", [StringComparison]::OrdinalIgnoreCase)) { return @{ Root = ''; Lone = $false } }
   if ($path -and [IO.Path]::IsPathRooted($path)) { return Find-Course ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($path))) }
   if ($tool -eq 'Skill') { return @{ Root = ''; Lone = $false } }
@@ -411,6 +462,11 @@ function Find-Scope([string]$tool, $toolInput) {
 try {
   $reader = New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))
   $payload = $reader.ReadToEnd() | ConvertFrom-Json
+  $script:event = [string]$payload.hook_event_name
+  # Codex skips the hooks that the person did not accept yet. This line is how the flow knows that they are working.
+  if ($App -eq 'codex' -and $script:event -eq 'SessionStart') {
+    Send-Answer @{ hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = "XeroGames: controles del curso activos. CLAUDE_PLUGIN_ROOT de sus skills es: $($plugin.Replace('\', '/'))" } }
+  }
   if (-not $payload -or -not $payload.tool_name) { throw 'The hook input has no tool_name.' }
   $script:mode = [string]$payload.permission_mode
   $script:cwd = if ($payload.cwd) { [string]$payload.cwd } else { (Get-Location).Path }
@@ -420,11 +476,13 @@ try {
   $script:course = Find-Scope $tool $toolInput
   if (-not $script:course) { exit 0 }
 
-  if ($tool -in @('Bash', 'Monitor')) { if ($toolInput.command) { Test-Command ([string]$toolInput.command) 'bash' } }
+  if ($App -eq 'codex' -and $tool -eq 'Bash') { if ($toolInput.command) { Test-Command (@($toolInput.command) -join ' ') 'ps' } }   # its shell on Windows
+  elseif ($tool -eq 'apply_patch') { Test-Patch $toolInput }
+  elseif ($tool -in @('Bash', 'Monitor')) { if ($toolInput.command) { Test-Command ([string]$toolInput.command) 'bash' } }
   elseif ($tool -eq 'PowerShell') { if ($toolInput.command) { Test-Command ([string]$toolInput.command) 'ps' } }
-  elseif ($tool -in @('Edit', 'Write')) { Test-File ([string]$toolInput.file_path) $false }
-  elseif ($tool -eq 'Read') { Test-File ([string]$toolInput.file_path) $true }
-  elseif ($tool -eq 'NotebookEdit') { Test-File ([string]$toolInput.notebook_path) $false }
+  elseif ($tool -in @('Edit', 'Write')) { Test-File ([string]$toolInput.file_path) }
+  elseif ($tool -eq 'Read') { Test-Reading ([string]$toolInput.file_path) }
+  elseif ($tool -eq 'NotebookEdit') { Test-File ([string]$toolInput.notebook_path) }
   elseif ($tool -eq 'Skill') { if ([string]$toolInput.skill -match '^xerogames:') { Send-Decision 'allow' 'Instrucciones del curso.' } }
   elseif ($tool -like 'mcp__*') { Test-Service $tool }
   elseif ($tool -in @('Artifact', 'RemoteTrigger', 'SavePlugin', 'SendToProject')) { Send-Decision 'ask' $why.Publish }
@@ -432,5 +490,7 @@ try {
 }
 catch {
   [Console]::Error.WriteLine("guard.ps1 failed, so the action is blocked: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))")
+  # In PermissionRequest nothing ran yet: without an answer, Codex asks the person.
+  if ($script:event -eq 'PermissionRequest') { exit 0 }
   exit 2
 }

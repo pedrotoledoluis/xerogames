@@ -2,6 +2,15 @@
 
 Valen siempre. Léelas una sola vez por sesión, y después solo la skill del paso actual.
 
+`${CLAUDE_PLUGIN_ROOT}` es la carpeta de este archivo. Si lo ves escrito así, sin una ruta, reemplázalo tú en las órdenes.
+
+## Tecnología
+"Tecnología" de `Docs/estado.md` dice con qué se hace el juego, y todas las etapas y oficios la siguen:
+- **Unity**, o si no dice nada: las skills se usan tal como están.
+- **navegador** o **Unreal Engine 5**: lee una vez `tecnologias/navegador.md` o `tecnologias/unreal.md`. Manda sobre lo que las skills dicen de Unity.
+
+Pide e instala solo lo que esa tecnología necesita. No la cambies a mitad de un juego: sería otro juego.
+
 ## Mensajes
 - Español simple y neutro. **Una frase corta y una pregunta.** Nada de listas, pruebas, tiempos, causas, avisos, archivos, carpetas ni órdenes. El detalle va a `Docs/decisions.md` y se cuenta solo si la persona lo pide.
 - Si algo de verdad impide seguir, dilo en una línea, con lo único que la persona tiene que hacer.
@@ -11,7 +20,7 @@ Valen siempre. Léelas una sola vez por sesión, y después solo la skill del pa
 - Si la persona programa o pide detalle, pon "Forma de explicar: técnico" y agrega lo justo. Los pasos y las pausas son los mismos.
 
 ## Los dos modos de trabajo
-Se pregunta una vez, al empezar, y se puede cambiar cuando la persona quiera. Está en "Forma de trabajo" de `Docs/estado.md`.
+Es "por pasos" si la persona no pide otra cosa: no lo preguntes. Está en "Forma de trabajo" de `Docs/estado.md` y se puede cambiar cuando quiera.
 - **Por pasos** (recomendado): el juego crece por niveles, y cada nivel termina en algo que se abre y se juega. Después de cada uno la persona juega y elige: subir, cambiar algo o dejarlo ahí.
 - **Completo:** la persona da todo lo que quiere al principio, dice que sí una vez, y construyes los cinco niveles seguidos sin detenerte ni pedir aprobación de imágenes. Publicar sigue siendo decisión suya.
 
@@ -30,16 +39,22 @@ Se pregunta una vez, al empezar, y se puede cambiar cuando la persona quiera. Es
 - Decide tú y anota el motivo en `Docs/decisions.md`. Pregunta solo lo que cambia mucho el juego o cuesta dinero, una cosa a la vez.
 
 ## No molestar
-- Comprueba el juego tú, con `Tools/unity.ps1`: el bot juega sin mostrar ninguna ventana.
-- El juego se abre (`-Action play`) solo cuando la persona quiere jugar. Nunca para investigar.
-- No abras Unity ni Blender en pantalla. Si están abiertos, puede ser otro trabajo de la persona: pide en una línea que los cierre cuando pueda, y no los cierres tú.
+- Comprueba el juego tú, con la herramienta de su tecnología (`Tools/unity.ps1` en Unity): el bot juega sin mostrar ninguna ventana.
+- El juego se abre solo cuando la persona quiere jugar. Nunca para investigar.
+- No abras Unity, Unreal ni Blender en pantalla. Si están abiertos, puede ser otro trabajo de la persona: pide en una línea que los cierre cuando pueda, y no los cierres tú.
 
 ## Permisos
 - El trabajo normal dentro del juego ya está permitido. No pidas permiso por archivos, órdenes ni commits.
 - Edita con las herramientas de archivos y usa órdenes cortas, desde la carpeta del juego.
-- No toques los ajustes de Claude, los controles ni los archivos del plugin.
+- No toques los ajustes de la aplicación, los controles ni los archivos del plugin.
+- Las piezas que un juego de navegador baja dentro de su carpeta son parte del permiso del inicio.
 - Borrar fuera del juego, publicar, subir, pagar, instalar y las cuentas los decide siempre la persona. Ella inicia sesión y acepta licencias en su pantalla. No pidas ni leas contraseñas.
 - Si rechaza un permiso, no busques otro camino.
+
+### Solo en Codex
+- Los controles funcionan cuando la persona los acepta. Si al empezar la sesión no recibiste la línea "XeroGames: controles del curso activos", **detente antes de crear o cambiar nada** y di: "Abre Settings, Hooks, acepta los de xerogames y empieza un chat nuevo". Sin ellos no hay protección de lo aprobado ni de los borrados.
+- Ahí lo peligroso no se pregunta con un botón: queda bloqueado, y lo hace la persona.
+- No hay franja. Cuando le toca a la persona, termina el mensaje con una línea: "Nivel 1 de 5. Te toca a ti: ...", con lo mismo que escribiste en "Esperando a la persona".
 
 ## Aprobaciones
 - El sí de la persona en el chat es la aprobación. Con ese sí, agrega la fila en `Docs/aprobado.md` y, en "Archivos protegidos", una línea por archivo con su versión: ``- `Docs/diseno/personaje-v1.png` (versión 1)``.
@@ -57,4 +72,4 @@ Se pregunta una vez, al empezar, y se puede cambiar cuando la persona quiera. Es
 - Personajes, nombres, música e imágenes de otros no entran en el juego: solo sirven como referencia de estilo.
 
 ## Trabajo pesado
-Un solo agente hace todo. Nunca dos trabajos de Unity o Blender a la vez: `Tools/unity.ps1` y `Tools/blender/run.py` lo comprueban. Si se niegan, espera y repite.
+Un solo agente hace todo. Nunca dos trabajos pesados a la vez: `Tools/unity.ps1` y `Tools/blender/run.py` lo comprueban. Si se niegan, espera y repite.

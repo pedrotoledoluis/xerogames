@@ -5,6 +5,8 @@ description: Revisión completa de calidad del nivel 5, o de una parte del juego
 
 # Revisar
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 Esta skill no repite cómo se comprueba cada cosa: eso está en "Cómo comprobarlo" de cada skill de oficio. Aquí se elige, se hace y se anota.
 
 ## 1. Elegir

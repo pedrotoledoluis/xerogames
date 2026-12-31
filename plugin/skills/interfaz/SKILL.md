@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Hace y comprueba textos, contraste, men
 
 # Interfaz
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Cómo hacerlo
 1. `RoomController.OnGUI` dibuja todo sobre una pantalla de 720 de alto y la agranda según la ventana: 24 para el texto y 48 para los títulos. No bajes de 20.
 2. Cada tipo de juego escribe su línea de arriba con `Hud` y la de abajo con `Hint`. Arriba, lo que cambia y hay que vigilar; abajo, qué hacer ahora. Lo demás sobra.

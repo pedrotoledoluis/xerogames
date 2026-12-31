@@ -1,11 +1,13 @@
 ---
 name: diseno
-description: Etapa 4 del flujo de juegos, el nivel 2. Prepara una imagen del personaje y otra de la sala con Blender, las aprueba la persona con un sí, y las lleva al juego con sonido básico.
+description: Etapa 4 del flujo de juegos, el nivel 2. Prepara una imagen del personaje y otra de la sala, las aprueba la persona con un sí, y las lleva al juego con sonido básico.
 ---
 
 # Etapa 4: Diseño (nivel 2)
 
-El personaje y la sala con su aspecto, y sonido básico. Necesita Blender; si falta, usa la skill `preparar`.
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
+El personaje y la sala con su aspecto, y sonido básico. En Unity necesita Blender; si falta, usa la skill `preparar`.
 
 ## 1. Imágenes
 1. **Personaje:** ajusta `Assets/Art/Characters/player.json` con la skill `modelos` y ejecuta `python Tools/blender/run.py character --version v1`.

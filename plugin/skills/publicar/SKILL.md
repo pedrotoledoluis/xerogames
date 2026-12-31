@@ -5,6 +5,8 @@ description: Etapa 6 del flujo de juegos, el nivel 5. Hace la revisión completa
 
 # Etapa 6: Publicar (nivel 5)
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Terminado
 1. Usa la skill `revisar` para el juego completo. Es la única revisión completa del flujo.
 2. **Créditos:** todo lo que hay en `Assets` figura en `Docs/creditos.md`, como pide `sonido/licencias`. Lo que no se pueda aclarar, se reemplaza.

@@ -5,6 +5,8 @@ description: Etapa 5 del flujo de juegos, los niveles 3 y 4. Mejora texturas, lu
 
 # Etapa 5: Ampliar (niveles 3 y 4)
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 Cada cambio es pequeño, se guarda y deja el juego jugable. Termina siempre con `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/unity.ps1 -Action level`. Si el bot gana y la captura muestra lo que se pidió, sigue con lo próximo.
 
 ## Nivel 3: Medio

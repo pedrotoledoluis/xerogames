@@ -1,6 +1,6 @@
 # Acción
 
-**Estado:** con base jugable. La base trae juntar objetos, un peligro que patrulla, vida y salida. **Atacar no está hecho**: si la idea es pelear, es el primer sistema que se agrega.
+**Estado:** con base jugable en Unity y en navegador. La base trae juntar objetos, un peligro que patrulla, vida y salida. **Atacar no está hecho**: si la idea es pelear, es el primer sistema que se agrega.
 
 ## Qué lo hace divertido
 La tensión de leer al enemigo y actuar a tiempo. Un buen golpe se ve, se oye y se siente justo: si te dan, sabes por qué.

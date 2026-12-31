@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Crea y comprueba efectos, ambiente, mú
 
 # Sonido
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 **No puedes oír.** Puedes medir niveles, comprobar cuándo suena algo y revisar licencias. Si suena bien, lo dice la persona.
 
 ## Cómo hacerlo

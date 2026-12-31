@@ -1,0 +1,27 @@
+{
+  "name": "xerogames",
+  "version": "0.6.0",
+  "description": "Crea un juego conversando, para el navegador, Unity o Unreal, por niveles que se pueden jugar",
+  "author": {
+    "name": "xerogames"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "XeroGames",
+    "shortDescription": "Crea tu juego conversando",
+    "longDescription": "Crea un juego conversando, para el navegador, Unity o Unreal, por niveles que se pueden jugar. No hace falta programar.",
+    "developerName": "xerogames",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Quiero hacer un juego",
+      "Continuemos con mi juego",
+      "Jugar"
+    ],
+    "brandColor": "#FFD95A"
+  }
+}

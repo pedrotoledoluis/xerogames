@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Hace y comprueba movimiento de personaj
 
 # Animaciones
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Cómo hacerlo
 1. **Sin esqueleto, lo normal en la plantilla:** el personaje es una pieza y `BodyMotion` calcula altura, inclinación, balanceo y estiramiento. Ya existen quieto, caminar, recibir golpe y ganar. **Atacar y morir no existen todavía.** Agrégalos en `Scripts/Core/BodyMotion.cs` con su prueba, y sus números en `GameConfig`.
 2. **Partes de un golpe:** aviso (0.2 a 0.4 s en un enemigo, para poder esquivar), golpe (0.05 a 0.1 s) y vuelta (0.2 a 0.4 s). El daño y el sonido ocurren en el golpe, no al pulsar el botón.

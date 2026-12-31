@@ -1,0 +1,14 @@
+{
+  "es": {
+    "title.title": "__GAME_NAME__", "title.body": "Llega primero a la meta.\n\nGirar: A y D, flechas o palanca\nTurbo: E o espacio\nEsc: pausa · L: idioma · M: sonido", "title.go": "Correr (Enter)",
+    "paused.title": "Pausa", "paused.body": "Girar: A y D, flechas o palanca\nTurbo: E o espacio", "paused.go": "Seguir (Enter)",
+    "won.title": "¡Ganaste la carrera!", "lost.title": "¡Casi! Inténtalo otra vez", "ended.body": "", "ended.go": "Correr otra vez (Enter)",
+    "me": "Tú", "left": "Faltan", "go": "¡Ya!", "hint.steer": "Gira con A y D o con las flechas", "hint.boost": "Turbo listo: pulsa E"
+  },
+  "en": {
+    "title.title": "__GAME_NAME__", "title.body": "Be the first to reach the finish line.\n\nSteer: A and D, arrows or stick\nBoost: E or space\nEsc: pause · L: language · M: sound", "title.go": "Race (Enter)",
+    "paused.title": "Paused", "paused.body": "Steer: A and D, arrows or stick\nBoost: E or space", "paused.go": "Continue (Enter)",
+    "won.title": "You won the race!", "lost.title": "So close! Try again", "ended.body": "", "ended.go": "Race again (Enter)",
+    "me": "You", "left": "Left", "go": "Go!", "hint.steer": "Steer with A and D or the arrows", "hint.boost": "Boost ready: press E"
+  }
+}

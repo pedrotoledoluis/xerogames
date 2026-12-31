@@ -1,9 +1,11 @@
 ---
 name: luces
-description: Oficio del flujo de juegos. Ilumina y comprueba una sala en Unity URP (exposición, sombras, reflejos, brillos, niebla o rayos de luz y zonas oscuras que se puedan leer).
+description: Oficio del flujo de juegos. Ilumina y comprueba una sala (exposición, sombras, reflejos, brillos, niebla o rayos de luz y zonas oscuras que se puedan leer).
 ---
 
 # Luces
+
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
 
 ## Cómo hacerlo
 1. **Orden:** luz ambiente (`ambient`), una luz principal que marque adónde ir y una de relleno, todas en `layout.json`. Una luz cálida y una fría dan profundidad sin costo.

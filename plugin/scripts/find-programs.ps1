@@ -67,3 +67,37 @@ function Find-Blender {
   if ($preferred) { return $preferred }
   return $found | Select-Object -First 1
 }
+
+function Find-Browser {
+  foreach ($path in @('Google\Chrome\Application\chrome.exe', 'Microsoft\Edge\Application\msedge.exe')) {
+    foreach ($root in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+      if ($root -and (Test-Path -LiteralPath "$root\$path")) { return "$(($path -split '\\')[1]) $((Get-Item -LiteralPath "$root\$path").VersionInfo.ProductVersion)" }
+    }
+  }
+  return $null
+}
+
+# The Epic launcher writes there the engines that it installed.
+function Find-Unreal {
+  $list = "$env:ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat"
+  if (Test-Path -LiteralPath $list) {
+    $engine = ([IO.File]::ReadAllText($list) | ConvertFrom-Json).InstallationList | Where-Object { $_.AppName -match '^UE_5' } | Sort-Object AppName -Descending | Select-Object -First 1
+    if ($engine -and (Test-Path -LiteralPath $engine.InstallLocation)) { return "$($engine.AppName -replace '^UE_', '') en $($engine.InstallLocation)" }
+  }
+  $found = Get-ChildItem -Path "$env:ProgramFiles\Epic Games\UE_5*" -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1
+  if ($found) { return "$($found.Name -replace '^UE_', '') en $($found.FullName)" }
+  return $null
+}
+
+# What Epic recommends: 32 GB of memory and 8 GB in the graphics card. Epic gives no number for the disk; 100 GB is a margin of this course.
+# https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine
+function Find-UnrealComputer {
+  # Windows reports a little less than what is installed, so the limits leave some room.
+  $memory = [Math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+  $cards = @(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*' -ErrorAction SilentlyContinue | Where-Object { $_.PSObject.Properties['HardwareInformation.qwMemorySize'] } | ForEach-Object { [Math]::Round($_.'HardwareInformation.qwMemorySize' / 1GB) })
+  $card = [int]($cards | Measure-Object -Maximum).Maximum
+  $free = [int]([Math]::Floor((Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Measure-Object FreeSpace -Maximum).Maximum / 1GB))
+  [pscustomobject]@{ Id = 'memoria'; Name = 'Memoria'; Found = "$memory GB"; Ok = $memory -ge 31; Why = 'Epic recomienda 32 GB' }
+  [pscustomobject]@{ Id = 'video'; Name = 'Memoria de la tarjeta gráfica'; Found = "$card GB"; Ok = $card -ge 8; Why = 'Epic recomienda 8 GB o más' }
+  [pscustomobject]@{ Id = 'disco'; Name = 'Espacio libre'; Found = "$free GB en el disco con más lugar"; Ok = $free -ge 100; Why = 'Unreal y un juego ocupan mucho: el curso pide 100 GB libres' }
+}

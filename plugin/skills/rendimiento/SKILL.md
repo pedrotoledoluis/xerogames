@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Mide y mejora la fluidez, la memoria, e
 
 # Rendimiento
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Cómo hacerlo
 Mide antes de cambiar, cambia una sola cosa y vuelve a medir. Sin un número antes y otro después, no es una mejora.
 

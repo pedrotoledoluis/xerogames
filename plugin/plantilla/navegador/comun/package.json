@@ -1,0 +1,15 @@
+{
+  "name": "juego",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "level": "node Tools/game.mjs level",
+    "test": "node Tools/game.mjs test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0"
+  }
+}

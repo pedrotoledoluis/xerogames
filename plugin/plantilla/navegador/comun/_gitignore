@@ -1,0 +1,6 @@
+/node_modules/
+/dist/
+*.blend1
+# Reference videos and their frames are too large for the history.
+/Docs/idea/videos/*
+!/Docs/idea/videos/README.md

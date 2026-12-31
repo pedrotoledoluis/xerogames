@@ -15,3 +15,10 @@ function Find-Course([string]$folder) {
   }
   return $null
 }
+
+# The technology of a game: unity, navegador or unreal. Games made before 0.6.0 do not say it, and all of them are Unity.
+function Get-GameTech([string]$game) {
+  $state = Join-Path $game 'Docs\estado.md'
+  if ([IO.File]::Exists($state) -and [IO.File]::ReadAllText($state) -match '(?mi)^\s*[-*]\s*Tecnolog[ií]a\s*:\s*(navegador|unreal)') { return $Matches[1].ToLowerInvariant() }
+  return 'unity'
+}

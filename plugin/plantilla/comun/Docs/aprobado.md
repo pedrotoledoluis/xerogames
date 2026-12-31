@@ -1,6 +1,6 @@
 # Aprobado
 
-Lo que te gustó y dijiste que sí en el chat. Claude lo anota aquí.
+Lo que te gustó y dijiste que sí en el chat. Se anota aquí.
 
 ## Aprobaciones
 

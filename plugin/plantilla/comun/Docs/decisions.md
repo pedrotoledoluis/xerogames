@@ -1,6 +1,6 @@
 # Decisiones
 
-Lo que Claude decidió sin preguntar y lo que decidió la persona. Lo más nuevo va arriba.
+Lo que el asistente decidió sin preguntar y lo que decidió la persona. Lo más nuevo va arriba.
 
 | Fecha | Decisión | Motivo | Quién | ¿Se puede cambiar? |
 | --- | --- | --- | --- | --- |

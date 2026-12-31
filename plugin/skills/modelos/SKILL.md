@@ -1,9 +1,11 @@
 ---
 name: modelos
-description: Oficio del flujo de juegos. Crea y comprueba modelos 3D en Blender (silueta, proporciones, escala, apoyo, choque y cantidad de triángulos).
+description: Oficio del flujo de juegos. Crea y comprueba modelos 3D (silueta, proporciones, escala, apoyo, choque y cantidad de triángulos).
 ---
 
 # Modelos
+
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
 
 ## Cómo hacerlo
 1. **Medidas primero.** Tamaño, lugar y giro de cada objeto salen de `Assets/Art/<zona>/layout.json`; las del personaje, de `Assets/Art/Characters/player.json`. Una puerta mide unos 2 m, una mesa 0.75 a 0.9 m, y el personaje de la plantilla 1.2 m.

@@ -1,0 +1,14 @@
+{
+  "es": {
+    "title.title": "__GAME_NAME__", "title.body": "Junta todo sin que te toquen y llega a la salida.\n\nMoverse: WASD, flechas o palanca\nEsc: pausa · L: idioma · M: sonido", "title.go": "Jugar (Enter)",
+    "paused.title": "Pausa", "paused.body": "Moverse: WASD, flechas o palanca", "paused.go": "Seguir (Enter)",
+    "won.title": "¡Lo lograste!", "lost.title": "Esta vez no", "ended.body": "", "ended.go": "Jugar otra vez (Enter)",
+    "items": "Objetos", "lives": "Vida", "hint.collect": "Junta los objetos que brillan", "hint.exit": "¡La salida está abierta!"
+  },
+  "en": {
+    "title.title": "__GAME_NAME__", "title.body": "Collect everything without being touched and reach the exit.\n\nMove: WASD, arrows or stick\nEsc: pause · L: language · M: sound", "title.go": "Play (Enter)",
+    "paused.title": "Paused", "paused.body": "Move: WASD, arrows or stick", "paused.go": "Continue (Enter)",
+    "won.title": "You made it!", "lost.title": "Not this time", "ended.body": "", "ended.go": "Play again (Enter)",
+    "items": "Items", "lives": "Lives", "hint.collect": "Collect the shining items", "hint.exit": "The exit is open!"
+  }
+}

@@ -1,11 +1,12 @@
 # Estado de __GAME_NAME__
 
-Este archivo permite seguir en otra sesión. La franja de Claude Code muestra "Nivel", "Etapa", "Paso actual" y "Esperando a la persona": van en una línea corta, sin nombres de archivos.
+Este archivo permite seguir en otra sesión. La franja, cuando la aplicación la tiene, muestra "Nivel", "Etapa", "Paso actual" y "Esperando a la persona": van en una línea corta, sin nombres de archivos.
 
 - Nivel: 1. Súper simple
 - Etapa: 2. Idea
 - Forma de trabajo: por pasos
 - Forma de explicar: simple
+- Tecnología: __TECH__
 - Tipo de juego: sin elegir
 - Creado: __DATE__
 - Paso actual: entender tu idea

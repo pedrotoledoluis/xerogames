@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Crea y comprueba texturas y materiales 
 
 # Texturas
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Cómo hacerlo
 1. Lee la paleta y los materiales de `Docs/estilo.md`, si tiene referencia. Pocas texturas repetidas se ven mejor que muchas distintas.
 2. Las texturas son dibujos grises que se multiplican por el color del objeto: `wood`, `cloth` y `stone`, en `Tools/blender/textures.py`. Se piden con `"texture"` en `layout.json` y `"bodyTexture"` en `player.json`. Para otra, agrega una función y súmala a `PATTERNS`.

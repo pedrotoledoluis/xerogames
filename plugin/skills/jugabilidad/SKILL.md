@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Diseña y comprueba si se entiende el o
 
 # Jugabilidad
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 ## Cómo hacerlo
 1. **Una regla por vez.** Escribe la regla y su prueba en `Scripts/Core/<Tipo>`, conéctala en el modo y pon sus números en `Config`. Las reglas no leen el teclado ni dibujan: así se prueban solas.
 2. **Objetivo a la vista.** En los primeros diez segundos se ve qué juntar, vencer o alcanzar, y adónde ir.

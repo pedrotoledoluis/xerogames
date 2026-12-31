@@ -5,6 +5,8 @@ description: Oficio del flujo de juegos. Convierte el cuento de la persona en tr
 
 # Historia
 
+**Tecnología:** si `Docs/estado.md` dice navegador o Unreal, lee antes `${CLAUDE_PLUGIN_ROOT}/tecnologias/navegador.md` o `unreal.md`: manda sobre lo que aquí es de Unity. Si no dice nada, es Unity.
+
 La historia es de la persona. No cambies nombres, motivos, hechos ni final sin preguntarle. Lo que haga falta para que funcione como juego se propone aparte, con el motivo.
 
 ## Cómo hacerlo

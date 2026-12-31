@@ -16,6 +16,15 @@ function Assert-GameType([string]$type) {
   if ($type -cnotin $known) { Stop-WithMessage "No existe el tipo '$type'. Tipos: $($known -join ', ')." }
 }
 
+# In the browser and in Unreal the type only is written down: its files, if any, came with the game.
+function Set-GameType([string]$game, [string]$type, [bool]$playable) {
+  $state = Join-Path $game 'Docs\estado.md'
+  $kind = if ($playable) { 'con base jugable' } else { 'sin base jugable todavía: parte de la base común y de su guía' }
+  $line = if ($type) { "- Tipo de juego: $type ($kind)" } else { '- Tipo de juego: sin elegir' }
+  [IO.File]::WriteAllText($state, ([IO.File]::ReadAllText($state) -replace '(?m)^- Tipo de juego: sin elegir[^\r\n]*', $line), (New-Object Text.UTF8Encoding($false)))
+  return "Tipo '$type': $kind."
+}
+
 # Files of a type are new, with two exceptions: the layout of the first room replaces the one of the base, and the texts
 # are added at the end of each language. Everything is checked before the first change.
 function Add-GameType([string]$game, [string]$type) {

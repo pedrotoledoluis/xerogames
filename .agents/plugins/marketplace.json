@@ -1,0 +1,20 @@
+{
+  "name": "xerogames",
+  "interface": {
+    "displayName": "XeroGames"
+  },
+  "plugins": [
+    {
+      "name": "xerogames",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

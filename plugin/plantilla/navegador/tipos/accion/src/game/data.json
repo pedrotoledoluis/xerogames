@@ -1,0 +1,12 @@
+{
+  "look": { "sky": "#8fc7e8", "shade": "#5a6b4a", "sun": "#fff1d6", "floor": "#7fae62", "wall": "#4f7a46", "player": "#e8743b", "item": "#ffd23f", "danger": "#7a3fc1", "block": "#8b8f98", "exit": "#5de0a0" },
+  "size": [16, 12],
+  "spawn": [0, 4.6],
+  "exit": [0, -5.2],
+  "items": [[-6, 2], [6, 0], [-5, -4]],
+  "blocks": [[-3, 0.6, 0.8], [3, 2.4, 0.8], [2.6, -2.6, 0.9]],
+  "dangers": [{ "from": [-5, -1.6], "to": [5, -1.6], "speed": 2 }],
+  "speed": 4.2,
+  "lives": 3,
+  "safeSeconds": 1.5
+}
