@@ -68,7 +68,7 @@ El plugin trae programas pequeños que corren en tu PC con tus permisos. Instala
 ## Actualizar
 
 - **Claude:** en **Plugins**, abre `xerogames`, abre su menú y elige **Check for updates**. Después cierra la aplicación, ábrela y empieza una sesión nueva.
-- **Codex:** reemplaza la carpeta que descargaste por la nueva, cierra y abre la aplicación, y vuelve a aceptar los controles en **Settings > Hooks**.
+- **Codex:** descarga el ZIP otra vez y reemplaza la carpeta anterior por la nueva. Cierra y abre la aplicación. En **Plugins**, quita `xerogames` y vuelve a agregarlo. Después acepta otra vez los controles en **Settings > Hooks**.
 
 Tus juegos no se tocan. Los que ya tenías siguen en Unity, igual que antes.
 

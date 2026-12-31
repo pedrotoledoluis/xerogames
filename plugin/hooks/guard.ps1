@@ -118,10 +118,16 @@ measure-object measure-command compare-object format-table format-list format-he
 compress-archive expand-archive add-type runuat unrealeditor unrealeditor-cmd
 '@) { $null = $plain.Add($name) }
 
+# A text between @' and '@ is the content of a file or of a program, not an order. While the command is cut in pieces a mark
+# stands for it, and it comes back only when something runs it.
+$mark = [string][char]1
+function Get-Written([string]$text) { return [regex]::Replace($text, "$mark(\d+)$mark", { param($m) $script:written[[int]$m.Groups[1].Value] }) }
+
 function Add-Verdict([string]$kind) { $script:verdicts[$kind] = $true }
 
 # What a Python or Node text does. Words inside a text of the game never count, only calls.
 function Test-Code([string]$code) {
+  $code = Get-Written $code
   if ($code -match '\b(shutil\.rmtree|os\.(remove|unlink|rmdir|removedirs)|rmSync|unlinkSync|rmdirSync|send2trash)\b|\.(unlink|rmdir|rmtree)\s*\(|fs\.(promises\.)?(rm|unlink)\b') { Add-Verdict 'Delete' }
   if ($code -match '(?i)\b(requests|httpx)\.(post|put|patch|delete)\b|\b(smtplib|ftplib|paramiko)\b|urlopen\([^)]*,|\bfetch\(') { Add-Verdict 'Publish' }
   if ($code -match '(?i)\b(subprocess|os\.system|os\.popen|child_process)\b') {
@@ -188,10 +194,12 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
   if ($shell -eq 'ps' -and $words.Count -gt 2 -and $words[0] -like '$*' -and $words[1] -match '^[+]?=$') { $words = @($words | Select-Object -Skip 2) }
   if (-not $words.Count) { return }
   $first = $words[0]
+  $handed = $script:handed   # what the command before it gives to this one
   $rest = @($words | Select-Object -Skip 1)
   $values = @($rest | Where-Object { $_ -notmatch '^-' })
   $all = ' ' + ($rest -join ' ') + ' '
-  if ($shell -eq 'ps' -and $first -match '^[\[$@\d.,+*=-]') { return }
+  if ($shell -eq 'ps' -and $first -match "^[\[`$@\d.,+*=$mark-]") { $script:handed = $first; return }
+  $script:handed = ''
   if ($first -match '^\d+$') { return }
   if ($first -match '^\$') { Add-Verdict 'Unsure'; return }
   $name = (($first -split '[\\/]')[-1] -replace '(?i)\.(exe|cmd|bat|com)$', '').ToLowerInvariant()
@@ -250,7 +258,8 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
       if ($all -match '(?i) -(e|ec|enc|enco\w*) ') { Add-Verdict 'Hidden'; return }
       $script = Get-After $rest '^-[fF](ile)?$'
       if ($script) { if ((Get-Place $script) -in @('out', 'material', 'unknown') -or $outside) { Add-Verdict 'Unsure' }; return }
-      if ($all -match '(?i) -c(ommand)? (.+)$') { Test-Text $Matches[2] 'ps' } elseif ($piped) { Add-Verdict 'Hidden' } else { Add-Verdict 'Unsure' }
+      if ($piped -and $all -match '(?i) -c(ommand)? - ') { Add-Verdict 'Hidden' }
+      elseif ($all -match '(?i) -c(ommand)? (.+)$') { Test-Text $Matches[2] 'ps' } elseif ($piped) { Add-Verdict 'Hidden' } else { Add-Verdict 'Unsure' }
       return
     }
     '^(python[\d.]*|py|node|deno|bun|perl|ruby|php)$' {
@@ -259,7 +268,12 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
       if ($code) { Test-Code $code }
       elseif ($bodies.Count) { foreach ($b in $bodies) { Test-Code $b } }
       elseif ($all -match ' -m \S') { if ($all -notmatch ' -m (json\.tool|unittest|py_compile|compileall) ') { Add-Verdict 'Unsure' } }
-      elseif (-not $values.Count) { if ($piped) { Add-Verdict 'Hidden' } }
+      elseif (-not $values.Count) {
+        # A program written in this same command is in sight.
+        if ($piped -and $handed -like "$mark*") { Test-Code $handed }
+        elseif ($piped -and $handed -match '^\$\w+$' -and $script:assigned[$handed]) { Test-Code $script:assigned[$handed] }
+        elseif ($piped) { Add-Verdict 'Hidden' }
+      }
       elseif ((Get-Place $values[0]) -in @('out', 'material')) { Add-Verdict 'Unsure' }
       if ($outside) { Add-Verdict 'Unsure' }
       return
@@ -333,12 +347,21 @@ function Test-Statement([string[]]$words, [bool]$piped, [string[]]$bodies, [stri
 # Cuts a command in statements and looks at each one. Nested text, such as $(...) or bash -c, comes back here.
 function Test-Text([string]$text, [string]$shell) {
   if (++$script:depth -gt 40) { Add-Verdict 'Unsure'; return }
+  $text = Get-Written $text
   $texts = @()
   if ($shell -eq 'ps') {
-    if ($text -match '(?i)\[(System\.)?IO\.(File|Directory)\]::Delete|\.Delete\s*\(') { Add-Verdict 'Delete' }
-    if ($text -match '(?i)\b(UploadFile|UploadString|UploadData|PostAsync|PutAsync)\b') { Add-Verdict 'Publish' }
-    if ($text -match '(?i)FromBase64String|\[ScriptBlock\]') { Add-Verdict 'Hidden' }
-    $text = [regex]::Replace($text, '@([''"])\r?\n[\s\S]*?\r?\n\1@', "'TEXT'") -replace '`\n', ' '
+    # What still runs inside a text with double quotes.
+    $live = { param($inside) ' ' + (@([regex]::Matches($inside, $nest) | ForEach-Object { $_.Value }) -join ' ') + ' ' }
+    $running = ''
+    foreach ($m in [regex]::Matches($text, '@"[ \t]*\n([\s\S]*?)\n"@')) { $running += & $live $m.Groups[1].Value }
+    $text = [regex]::Replace($text, '@([''"])[ \t]*\n([\s\S]*?)\n\1@', { param($m) $script:written += $m.Groups[2].Value; "$mark$($script:written.Count - 1)$mark" })
+    foreach ($m in [regex]::Matches($text, "(?<=^|[;{\n])[ \t]*(\`$\w+)[ \t]*=[ \t]*($mark\d+$mark)[ \t]*(?=[;}\n]|$)")) { $script:assigned[$m.Groups[1].Value] = $m.Groups[2].Value }
+    # Only what PowerShell does counts here. The words of a text, such as the code of a game, do not.
+    $running += [regex]::Replace($text, '(?<=^|\s)#[^\n]*|''(?:''''|[^''])*''|"(?:`[\s\S]|""|[^"`])*"', { param($m) if ($m.Value[0] -eq '"') { "''" + (& $live $m.Value) } elseif ($m.Value[0] -eq "'") { "''" } })
+    if ($running -match '(?i)\[(System\.)?IO\.(File|Directory)\]::Delete|\.Delete\s*\(') { Add-Verdict 'Delete' }
+    if ($running -match '(?i)\b(UploadFile|UploadString|UploadData|PostAsync|PutAsync)\b') { Add-Verdict 'Publish' }
+    if ($running -match '(?i)FromBase64String|\[ScriptBlock\]') { Add-Verdict 'Hidden' }
+    $text = $text -replace '`\n', ' '
   }
   else {
     # The text after << belongs to the command that reads it. It only runs when that command is a shell or an interpreter.
@@ -355,19 +378,20 @@ function Test-Text([string]$text, [string]$shell) {
   $text = $text -replace '\d?>&\d|&>\s*/dev/null|\d?>\s*(/dev/null|\$null|nul\b)', ' '
 
   $word = if ($shell -eq 'ps') { $psWord } else { $bashWord }
-  $words = @(); $bodies = @(); $piped = $false; $redirect = ''
+  $words = @(); $bodies = @(); $piped = $false; $redirect = ''; $isText = $false; $isCalled = $false
   foreach ($token in [regex]::Matches($text, "(?<c>(?<=^|\s|;)#[^\n]*)|(?<w>$word)|(?<s>&&|\|\||\|&?|;;?|&|\n|[(){}])|(?<r>>>?\|?|<<<|<)|(?<x>[^\s])")) {
     $raw = $token.Value
     if ($token.Groups['c'].Success) { continue }
     if ($token.Groups['x'].Success) { Add-Verdict 'Unsure'; continue }
     if ($token.Groups['r'].Success) { $redirect = $raw; continue }
     if ($token.Groups['s'].Success) {
-      if ($words.Count) { Test-Statement $words $piped $bodies $shell; $piped = $false }
+      if ($raw -eq '&' -and -not $words.Count) { $isCalled = $true; continue }
+      if ($words.Count) { if (-not $isText) { Test-Statement $words $piped $bodies $shell }; $piped = $false }
       if ($raw -like '|*' -and $raw -ne '||') { $piped = $true }
-      $words = @(); $bodies = @(); $redirect = ''
+      $words = @(); $bodies = @(); $redirect = ''; $isText = $false; $isCalled = $false
       continue
     }
-    if ($raw -match "^$([char]1)(\d+)$([char]1)$") { $bodies += $texts[[int]$Matches[1]]; continue }
+    if ($shell -ne 'ps' -and $raw -match "^$([char]1)(\d+)$([char]1)$") { $bodies += $texts[[int]$Matches[1]]; continue }
     $live = $raw -replace "^'[^']*'$", ''
     foreach ($m in [regex]::Matches($live, $nest)) { Test-Text $m.Value.Substring(2, $m.Length - 3) $shell }
     if ($shell -eq 'ps') { $value = $raw -replace '`(.)', '$1' -replace '["'']', '' }
@@ -382,14 +406,17 @@ function Test-Text([string]$text, [string]$shell) {
         })
     }
     if ($redirect) { if ($redirect -like '>*') { Test-Written @($value) }; $redirect = ''; continue }
+    # In PowerShell, a line that begins with a quote is a value. Only & runs it.
+    if ($shell -eq 'ps' -and -not $words.Count -and -not $isCalled -and $raw -match '^[''"]') { $isText = $true; $script:handed = '' }
     $words += $value
   }
-  if ($words.Count) { Test-Statement $words $piped $bodies $shell }
+  if ($words.Count -and -not $isText) { Test-Statement $words $piped $bodies $shell }
 }
 
 function Test-Command([string]$command, [string]$shell) {
   $script:verdicts = @{}
   $script:depth = 0
+  $script:written = @(); $script:assigned = @{}; $script:handed = ''
   Test-Text ($command -replace '\r\n', "`n") $shell
   if ($script:verdicts['Terms']) { Send-Decision 'deny' $why.Terms }
   foreach ($kind in 'Delete', 'Publish', 'Install', 'Hidden', 'Agent', 'Control') { if ($script:verdicts[$kind]) { Send-Decision 'ask' $why[$kind] } }

@@ -1,6 +1,6 @@
 {
   "name": "xerogames",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Crea un juego conversando, para el navegador, Unity o Unreal, por niveles que se pueden jugar",
   "author": {
     "name": "xerogames"
